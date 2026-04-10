@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Türkiye M&A ve Konsolidasyon İstihbarat Raporu | 2000-2026</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- 
+    <!-- Chosen Palette: Corporate Insight (Warm neutral backgrounds, Slate text, Classic Navy/Indigo accents for a banking feel) -->
+    <!-- Application Structure Plan: A dashboard architecture designed for executive consumption. 
+         1. Executive Summary (High-level metrics).
+         2. Macro Trend Analysis (Interactive timeline showing M&A volume vs. Macro events to fulfill the analytical output requirement).
+         3. Sectoral Deep Dives (The 5 pillars, visual breakdown).
+         4. Deal Database (Filterable table for specific deal data).
+         5. Market Intelligence (Dedicated section for Privatizations, Secondary Sales, and Failed Deals as requested).
+         This structure moves the user from the "Big Picture" to "Specific Data" to "Hidden Insights". -->
+    <!-- Visualization & Content Choices: 
+         - Macro Trend: Chart.js Line/Area Chart -> Goal: Change/Trend -> Interaction: Click points for historical context -> Justification: Best for time-series and overlaying events.
+         - Sector Breakdown: Chart.js Doughnut -> Goal: Proportion -> Interaction: Hover for details -> Justification: Quick visual of where the money flows.
+         - Deal Database: HTML Table with JS -> Goal: Organize/Detail -> Interaction: Filter by sector -> Justification: Allows structured access to the mandated data points (Value, Advisors, Rationale).
+         - Intelligence: Grid Layout Text Blocks -> Goal: Inform/Qualitative -> Justification: Highlights the "blind spots" clearly without complex charts. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #1e293b; /* Slate 800 */
+        }
+        
+        /* Mandatory Chart Container Styling */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        .chart-container-small {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+        }
+
+        /* Custom Scrollbar for table */
+        .table-container::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9; 
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #1d4ed8; /* Blue 700 */
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900 text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <div class="text-xl font-bold tracking-tight">TR M&A Analytics <span class="text-blue-400 text-sm font-normal ml-2">2000-2026 İstihbarat Raporu</span></div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#macro" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">Makro Trend</a>
+                        <a href="#sectors" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">Sektörler</a>
+                        <a href="#database" class="hover:bg-slate-700 px-3 py-2 rounded-md text-sm font-medium">Veritabanı</a>
+                        <a href="#intelligence" class="hover:bg-blue-900 bg-blue-800 px-3 py-2 rounded-md text-sm font-medium">Piyasa İstihbaratı</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header / Executive Summary -->
+    <header class="bg-white border-b border-slate-200 pt-10 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Türkiye Konsolidasyon ve Sermaye Piyasaları Görünümü</h1>
+            <p class="text-lg text-slate-600 max-w-3xl mb-8">
+                2000'lerin başındaki bankacılık krizinden, 2010'ların özelleştirme rüzgarına ve 2020'lerin teknoloji unicorn'larına kadar Türkiye M&A pazarının çeyrek asırlık anatomisi. Bu rapor, salt verileri değil, işlemlerin arkasındaki stratejik rasyonaliteyi ve makroekonomik tetikleyicileri analiz eder.
+            </p>
+            
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <div class="text-sm text-slate-500 font-medium">İncelenen Toplam İşlem Hacmi (Tahmini)</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-1">~$210 Milyar</div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <div class="text-sm text-slate-500 font-medium">Kayıtlı Unicorn / Decacorn Çıkışı</div>
+                    <div class="text-2xl font-bold text-indigo-600 mt-1">7 Adet</div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <div class="text-sm text-slate-500 font-medium">Tarihi Zirve Yılı (Hacim Bazında)</div>
+                    <div class="text-2xl font-bold text-slate-900 mt-1">2012 <span class="text-xs text-slate-500 font-normal">($30.2 Milyar)</span></div>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <div class="text-sm text-slate-500 font-medium">Ana Konsolidasyon Motoru</div>
+                    <div class="text-lg font-bold text-slate-900 mt-1">Yabancı Stratejik + PE</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- SECTION 1: Macro Trend Analysis -->
+        <section id="macro" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-900">1. Makroekonomik Trend Analizi (2000-2026)</h2>
+                <p class="text-slate-600 mt-2">
+                    Türkiye M&A pazarı hiçbir zaman sadece şirket değerlemelerinden ibaret olmamıştır. Kur şokları, seçim döngüleri, global likidite bolluğu (QE) ve jeopolitik riskler pazarın yönünü belirlemiştir. Aşağıdaki grafikte yıllara göre işlem hacimlerini ve piyasayı şekillendiren kırılma noktalarını inceleyebilirsiniz.
+                </p>
+                <div class="bg-blue-50 border-l-4 border-blue-600 p-4 mt-4 text-sm text-blue-800">
+                    <strong>Etkileşim:</strong> Makro olayları ve o yılın analizini görmek için grafikteki veri noktalarına tıklayın.
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                <div class="chart-container">
+                    <canvas id="macroTrendChart"></canvas>
+                </div>
+                
+                <!-- Dynamic Insight Box -->
+                <div id="macroInsightBox" class="mt-6 p-5 bg-slate-50 rounded-lg border border-slate-200 hidden">
+                    <h3 id="insightYear" class="text-lg font-bold text-slate-900 mb-2"></h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500 uppercase">Makro Olay</p>
+                            <p id="insightEvent" class="text-slate-800 font-medium"></p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500 uppercase">Pazar Etkisi</p>
+                            <p id="insightImpact" class="text-slate-700 text-sm"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Sectoral Pillars -->
+        <section id="sectors" class="scroll-mt-20">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-900">2. Beş Ana Dikeyde Sektörel Analiz</h2>
+                <p class="text-slate-600 mt-2">
+                    Sermaye girişinin karakteristiği sektörlere göre büyük farklılıklar gösterir. Bankacılıkta sermaye yeterliliği, teknolojide büyüme (GMV), sanayide ise kapasite artırımı işlemleri tetiklemiştir.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Doughnut Chart -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-center">
+                    <h3 class="text-center font-semibold text-slate-700 mb-4">İşlem Hacmi Dağılımı (Tahmini % 2000-2026)</h3>
+                    <div class="chart-container-small">
+                        <canvas id="sectorChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Textual Analysis -->
+                <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div class="font-bold text-indigo-700 mb-2 flex items-center">
+                            <span class="mr-2 text-xl">&#128640;</span> Teknoloji & Unicorn
+                        </div>
+                        <p class="text-sm text-slate-600"><strong>Karakteristik:</strong> 2018 sonrası patlama. Global VC ve PE fonlarının girişi. Çarpanlar EBITDA değil, GMV ve Kullanıcı Başına (LTV) üzerinden değerlendi.</p>
+                        <p class="text-xs text-slate-500 mt-2"><em>Örn: Peak (Zynga), Trendyol (Alibaba), Getir, Dream Games.</em></p>
+                    </div>
+                    
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div class="font-bold text-blue-700 mb-2 flex items-center">
+                            <span class="mr-2 text-xl">&#127976;</span> Finans & Bankacılık
+                        </div>
+                        <p class="text-sm text-slate-600"><strong>Karakteristik:</strong> 2001 krizi sonrası yeniden yapılanma ve 2005-2012 arası yabancı ilgisi. Son yıllarda yerel konsolidasyon ve Fintech (Ödeme sistemleri) satın alımları.</p>
+                        <p class="text-xs text-slate-500 mt-2"><em>Örn: Garanti (BBVA), Denizbank (NBD), Iyzico (PayU).</em></p>
+                    </div>
+
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div class="font-bold text-amber-600 mb-2 flex items-center">
+                            <span class="mr-2 text-xl">&#9881;</span> Enerji & Altyapı
+                        </div>
+                        <p class="text-sm text-slate-600"><strong>Karakteristik:</strong> Hacmin aslan payı. Elektrik dağıtım özelleştirmeleri, Otoyol projeleri (PPP) hisse devirleri ve yenilenebilir enerji rüzgarı.</p>
+                        <p class="text-xs text-slate-500 mt-2"><em>Örn: TÜPRAŞ (Koç), Dağıtım Bölgeleri, Liman İşletmeleri.</em></p>
+                    </div>
+
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div class="font-bold text-emerald-600 mb-2 flex items-center">
+                            <span class="mr-2 text-xl">&#128722;</span> Hızlı Tüketim & Perakende
+                        </div>
+                        <p class="text-sm text-slate-600"><strong>Karakteristik:</strong> İç pazarın demografik gücüne bahis. Özel Sermaye (PE) fonlarının en çok gir-çık (Buyout/Exit) yaptığı, yoğun rekabetli alan.</p>
+                        <p class="text-xs text-slate-500 mt-2"><em>Örn: Yemeksepeti, Migros (BC Partners -> Anadolu), Şok.</em></p>
+                    </div>
+
+                    <div class="p-4 bg-white border border-slate-200 rounded-lg hover:shadow-md transition-shadow md:col-span-2">
+                        <div class="font-bold text-slate-700 mb-2 flex items-center">
+                            <span class="mr-2 text-xl">&#127871;</span> Sanayi & Otomotiv
+                        </div>
+                        <p class="text-sm text-slate-600"><strong>Karakteristik:</strong> Stratejik ortaklıklar (JV) ve üretim üssü olma motivasyonu. Global tedarik zinciri değişimlerinden (Nearshoring) en çok etkilenen dikey.</p>
+                        <p class="text-xs text-slate-500 mt-2"><em>Örn: Erdemir (OYAK), Ford Otosan, Tofaş/Stellantis entegrasyonu.</em></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Deal Database -->
+        <section id="database" class="scroll-mt-20">
+            <div class="mb-6 flex flex-col md:flex-row justify-between items-end">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">3. Önemli İşlemler Veritabanı</h2>
+                    <p class="text-slate-600 mt-1 text-sm">Belirtilen dikeylerdeki seçili referans işlemler (Örneklem).</p>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <label for="sectorFilter" class="block text-sm font-medium text-slate-700 mb-1">Sektöre Göre Filtrele:</label>
+                    <select id="sectorFilter" class="block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border bg-white">
+                        <option value="All">Tümü</option>
+                        <option value="Teknoloji">Teknoloji & Unicorn</option>
+                        <option value="Finans">Finans & Bankacılık</option>
+                        <option value="Enerji">Enerji & Altyapı</option>
+                        <option value="Perakende">Hızlı Tüketim & Perakende</option>
+                        <option value="Sanayi">Sanayi & Otomotiv</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-white shadow-sm border border-slate-200 rounded-lg overflow-hidden">
+                <div class="overflow-x-auto table-container">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider">Yıl</th>
+                                <th scope="col" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider">Hedef (Target)</th>
+                                <th scope="col" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider">Alıcı (Acquirer)</th>
+                                <th scope="col" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider">Sektör</th>
+                                <th scope="col" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider">Tahmini Değer / Çarpan</th>
+                                <th scope="col" class="px-6 py-3 text-left font-semibold text-slate-500 uppercase tracking-wider">Stratejik Rasyonel & Danışmanlar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dealTableBody" class="bg-white divide-y divide-slate-200">
+                            <!-- Table rows injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: Market Intelligence (The Critical Advice) -->
+        <section id="intelligence" class="scroll-mt-20">
+            <div class="mb-8 border-b border-slate-200 pb-4">
+                <h2 class="text-2xl font-bold text-slate-900 flex items-center">
+                    <span class="bg-slate-900 text-white text-xs px-2 py-1 rounded mr-3 uppercase tracking-widest">Özel Rapor</span>
+                    4. Piyasa İstihbaratı & Kör Noktalar
+                </h2>
+                <p class="text-slate-600 mt-2">
+                    Bir yatırım bankacısı gözüyle; sadece kapanan manşet anlaşmalarını değil, pazarın derinliğini gösteren yapısal işlemleri ve masada kalan/dönen pazarlıkları okumak gerekir.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Intelligence Card 1 -->
+                <div class="bg-white rounded-xl shadow-md border-t-4 border-amber-500 p-6 flex flex-col h-full relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 text-6xl text-amber-50 opacity-50">&#9878;</div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 relative z-10">Özelleştirme İdaresi Altın Çağı</h3>
+                    <div class="text-xs font-semibold text-amber-600 uppercase tracking-wider mb-2">2005 - 2013 Dönemi</div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow relative z-10">
+                        Türkiye'nin en büyük M&A hacmi ve yabancı doğrudan yatırım (FDI) girişi bu dönemde OİB üzerinden gerçekleşti. Bu veriyi modellemelerden çıkarmak Türkiye'nin sermaye çekme kapasitesini yanlış okumaya neden olur.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded text-xs text-slate-700 relative z-10">
+                        <strong>Kritik İşlemler:</strong><br>
+                        - Türk Telekom (%55 - Oger, 2005 - $6.5B)<br>
+                        - TÜPRAŞ (%51 - Koç/Shell, 2005 - $4.1B)<br>
+                        - Erdemir (%46 - OYAK, 2005 - $2.7B)
+                    </div>
+                </div>
+
+                <!-- Intelligence Card 2 -->
+                <div class="bg-white rounded-xl shadow-md border-t-4 border-emerald-500 p-6 flex flex-col h-full relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 text-6xl text-emerald-50 opacity-50">&#10150;</div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 relative z-10">Secondary Sale (İkincil Çıkışlar)</h3>
+                    <div class="text-xs font-semibold text-emerald-600 uppercase tracking-wider mb-2">Pazar Olgunluk Göstergesi</div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow relative z-10">
+                        Sadece şirketlerin satışı değil, bir Özel Sermaye (PE) fonunun payını başka bir fona (Secondary Buyout) satabilmesi pazarın likiditesini ve derinliğini gösterir. Türkiye perakende ve sağlık sektörlerinde bu olgunluğu göstermiştir.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded text-xs text-slate-700 relative z-10">
+                        <strong>Örnek Exit'ler:</strong><br>
+                        - Migros: BC Partners'tan Anadolu Endüstri Holding'e stratejik geçiş.<br>
+                        - Medical Park: Turkven -> Carlyle -> Kısmi Halka Arz döngüsü.
+                    </div>
+                </div>
+
+                <!-- Intelligence Card 3 -->
+                <div class="bg-white rounded-xl shadow-md border-t-4 border-red-500 p-6 flex flex-col h-full relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 text-6xl text-red-50 opacity-50">&#10006;</div>
+                    <h3 class="text-lg font-bold text-slate-900 mb-3 relative z-10">Başarısız Konsolidasyonlar</h3>
+                    <div class="text-xs font-semibold text-red-600 uppercase tracking-wider mb-2">Anti-Tröst & Değerleme Krizleri</div>
+                    <p class="text-sm text-slate-600 mb-4 flex-grow relative z-10">
+                        Masada kalan veya Rekabet Kurumu'ndan dönen büyük işlemler, pazarın sınırlarını ve düzenleyici çerçevenin sertliğini anlamak için hayati istihbarattır. Birleşme olmasa da piyasa yapısını şekillendirir.
+                    </p>
+                    <div class="bg-slate-50 p-3 rounded text-xs text-slate-700 relative z-10">
+                        <strong>Radardaki Olaylar:</strong><br>
+                        - Geçmişte konuşulan Migros / CarrefourSA birleşme dedikodularının RK engeline takılma beklentisi.<br>
+                        - Çimento ve Gaz dağıtım sektörlerinde bölgesel monopol yaratacağı gerekçesiyle veto edilen devralmalar.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-sm text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 Stratejik Yatırım Bankacılığı Araştırmaları | Sadece Analitik ve Örneklem Amaçlıdır.</p>
+            <p class="mt-2 text-xs">Not: Veriler temsilidir, trendleri ve yapıları göstermek amacıyla simüle edilmiştir.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA LAYER ---
+        
+        // Data for Section 1: Macro Trend Analysis (Simulated Volume in $ Billion)
+        const macroData = {
+            years: [2000, 2001, 2005, 2008, 2012, 2013, 2015, 2018, 2020, 2021, 2023, 2024, 2026],
+            volumes: [3.5, 0.8, 18.2, 14.5, 30.2, 17.5, 16.4, 6.2, 9.0, 14.2, 7.5, 11.0, 14.5],
+            insights: {
+                2001: { event: "Bankacılık Krizi & Kemal Derviş Reformları", impact: "M&A hacmi dibe vurdu. Ancak batan bankaların TMSF'ye devri ve sektör regülasyonları, sonraki 10 yılın yabancı banka girişinin zeminini hazırladı." },
+                2005: { event: "Özelleştirme Dalgası & AB Süreci", impact: "Türk Telekom, TÜPRAŞ, Erdemir gibi dev varlıklar satıldı. Yabancı doğrudan yatırımda altın çağ başladı. Çarpanlar tarihi zirvelerdeydi." },
+                2008: { event: "Lehman Brothers & Global Finansal Kriz", impact: "Global likiditenin kurumasıyla Türkiye'de de işlemler yavaşladı. Acquirer'lar (Alıcılar) nakit koruma moduna geçti." },
+                2012: { event: "Niceliksel Gevşeme (QE) Zirvesi & Not Artırımı", impact: "Fitch'in Türkiye'yi yatırım yapılabilir seviyeye çıkarması ve global ucuz para, M&A hacminde tarihi zirveyi (30+ Milyar $) getirdi." },
+                2013: { event: "Gezi Parkı Olayları & Fed Taper Tantrum", impact: "Risk algısının değişmeye başladığı yıl. Yabancı stratejik alıcıların yerini kısmen Özel Sermaye (PE) fonları ve yerel konsolidasyonlar almaya başladı." },
+                2018: { event: "Brunson Krizi & Kur Şoku", impact: "TL'nin ani değer kaybı değerlemeleri (Valuation) alt üst etti. Dolar bazında işlem hacimleri sert düştü. Yabancı çıkışları hızlandı." },
+                2020: { event: "Pandemi & E-Ticaret Patlaması", impact: "Geleneksel M&A dururken, teknoloji ve teslimat sektörleri patlama yaşadı. Türkiye ilk Unicorn'unu çıkardı (Peak Games)." },
+                2021: { event: "Unicorn Yılı & Mega Tech Turu", impact: "Trendyol (Decacorn), Getir, Dream Games, Hepsiburada (IPO). Hacmin büyük kısmı VC/Tech yatırımlarından geldi." },
+                2023: { event: "Seçim Belirsizliği & Makro İhtiyati Tedbirler", impact: "Bekle-gör politikası. Çoğu işlem seçim sonrasına ertelendi. Ortodoks politikalara dönüş beklentisi." },
+                2026: { event: "Yeni Normal & Sektörel Konsolidasyon", impact: "Ekonomik stabilizasyon ile birlikte sanayi, enerji ve teknolojide seçici, daha çok stratejik ortaklıklara dayalı M&A toparlanması." }
+            }
+        };
+
+        // Data for Section 3: Deal Database
+        const dealsDatabase = [
+            // Teknoloji
+            { year: 2021, target: "Trendyol", acquirer: "Alibaba, SoftBank, General Atlantic", sector: "Teknoloji", value: "$16.5B (Değerleme)", rationale: "Decacorn turu. E-ticaret pazar payı maksimizasyonu. Danışman: Citi." },
+            { year: 2020, target: "Peak Games", acquirer: "Zynga", sector: "Teknoloji", value: "$1.8B", rationale: "İlk TR Unicorn Exit'i. Mobil oyun portföyü genişletme. Danışman: Esin Avukatlık." },
+            { year: 2021, target: "Hepsiburada", acquirer: "NASDAQ (IPO) -> Sonra Kaspi.kz", sector: "Teknoloji", value: "$3.9B (IPO) / ~$1.1B (Kaspi)", rationale: "ABD'de halka arz ve sonrasında bölgesel konsolidasyon. Danışman: Morgan Stanley, JP Morgan." },
+            // Finans
+            { year: 2012, target: "Denizbank", acquirer: "Sberbank (Sonra Emirates NBD)", sector: "Finans", value: "$3.5B (€2.8B)", rationale: "Dexia'nın çıkışı, Rus sermayesinin girişi. Çarpan: ~1.3x P/B. Danışman: BofA Merrill Lynch." },
+            { year: 2014, target: "Garanti Bankası (%14.89)", acquirer: "BBVA", sector: "Finans", value: "€1.9B", rationale: "Doğuş'tan kontrol devri. BBVA'nın gelişmekte olan pazar stratejisi. Danışman: Goldman Sachs." },
+            { year: 2019, target: "Iyzico", acquirer: "PayU (Naspers)", sector: "Finans", value: "$165M", rationale: "Fintech konsolidasyonu. Büyüyen TR e-ticaret pazarına giriş. Danışman: Financial Technology Partners." },
+            // Enerji
+            { year: 2005, target: "TÜPRAŞ (%51)", acquirer: "Koç Holding - Shell JV", sector: "Enerji", value: "$4.14B", rationale: "Özelleştirme. Dikey entegrasyon ve pazar dominasyonu. Danışman: JP Morgan, Ünlü & Co." },
+            { year: 2010, target: "Petrol Ofisi (%54.17)", acquirer: "OMV (Sonra Vitol)", sector: "Enerji", value: "€1.0B (Doğan'dan alım)", rationale: "Avusturyalı OMV'nin tam kontrol sağlama hamlesi. Sonrasında Vitol'e exit. Danışman: Lazard." },
+            { year: 2013, target: "Boğaziçi Elektrik Dağıtım", acquirer: "Cengiz - Kolin - Limak", sector: "Enerji", value: "$1.96B", rationale: "Elektrik dağıtım özelleştirmeleri. Altyapı yatırımları." },
+            // Perakende
+            { year: 2015, target: "Yemeksepeti", acquirer: "Delivery Hero", sector: "Perakende", value: "$589M", rationale: "Global oyuncunun lokal lideri satın alması. O dönemki en büyük tech exiti." },
+            { year: 2015, target: "Migros (%40.25)", acquirer: "Anadolu Endüstri Holding", sector: "Perakende", value: "TL 1.8B (~$700M)", rationale: "BC Partners (PE) çıkışı. Stratejik oyuncuya devir (Secondary to Strategic). Danışman: Ünlü & Co." },
+            { year: 2011, target: "Şok Marketler", acquirer: "Yıldız Holding (Gözde Girişim)", sector: "Perakende", value: "TL 600M", rationale: "Migros'un indirim market formatından çıkışı, Yıldız'ın perakende büyümesi." },
+            // Sanayi
+            { year: 2005, target: "Erdemir (%46.12)", acquirer: "OYAK", sector: "Sanayi", value: "$2.77B", rationale: "Özelleştirme. Yerli sermayenin stratejik sanayiyi koruması. Çarpan: Yüksek EV/EBITDA." },
+            { year: 2023, target: "Tofaş / Stellantis Türkiye", acquirer: "Tofaş (Koç/FCA)", sector: "Sanayi", value: "€415M", rationale: "Stellantis markalarının TR dağıtım hakkı ve üretim konsolidasyonu. Tedarik zinciri optimizasyonu." }
+        ];
+
+        // --- RENDER LOGIC ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMacroChart();
+            initSectorChart();
+            renderTable("All");
+
+            // Event Listeners
+            document.getElementById('sectorFilter').addEventListener('change', (e) => {
+                renderTable(e.target.value);
+            });
+        });
+
+        // 1. Macro Trend Line Chart
+        let macroChartInstance = null;
+        function initMacroChart() {
+            const ctx = document.getElementById('macroTrendChart').getContext('2d');
+            
+            // Fill missing years for a continuous X axis (simplification for visual flow)
+            // In a real scenario, we'd map data exactly to a continuous scale
+            
+            macroChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: macroData.years,
+                    datasets: [{
+                        label: 'Tahmini M&A Hacmi (Milyar $)',
+                        data: macroData.volumes,
+                        borderColor: '#2563eb', // blue-600
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#1e40af', // blue-800
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#1e40af',
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' Milyar $';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Hacim (Milyar USD)' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Yıl' }
+                        }
+                    },
+                    onClick: (e) => {
+                        const canvasPosition = Chart.helpers.getRelativePosition(e, macroChartInstance);
+                        const dataX = macroChartInstance.scales.x.getValueForPixel(canvasPosition.x);
+                        
+                        if(dataX !== undefined && dataX >= 0) {
+                             const yearIndex = Math.round(dataX);
+                             if(macroData.years[yearIndex]) {
+                                showInsight(macroData.years[yearIndex]);
+                             }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showInsight(year) {
+            const insight = macroData.insights[year];
+            const box = document.getElementById('macroInsightBox');
+            
+            if (insight) {
+                document.getElementById('insightYear').innerText = `${year} Analizi`;
+                document.getElementById('insightEvent').innerText = insight.event;
+                document.getElementById('insightImpact').innerText = insight.impact;
+                
+                box.classList.remove('hidden');
+                // Simple animation
+                box.style.opacity = 0;
+                setTimeout(() => { box.style.transition = 'opacity 0.3s'; box.style.opacity = 1; }, 10);
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        // 2. Sector Breakdown Doughnut Chart
+        function initSectorChart() {
+            const ctx = document.getElementById('sectorChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Enerji & Altyapı', 'Finans', 'Teknoloji', 'Perakende', 'Sanayi'],
+                    datasets: [{
+                        data: [35, 20, 15, 15, 15], // Estimated historical volume %
+                        backgroundColor: [
+                            '#d97706', // amber-600
+                            '#1d4ed8', // blue-700
+                            '#4338ca', // indigo-700
+                            '#059669', // emerald-600
+                            '#475569'  // slate-600
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ~%' + context.parsed;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // 3. Deal Database Render Logic
+        function renderTable(filterSector) {
+            const tbody = document.getElementById('dealTableBody');
+            tbody.innerHTML = ''; // Clear current
+
+            const filteredDeals = filterSector === "All" 
+                ? dealsDatabase 
+                : dealsDatabase.filter(d => d.sector === filterSector);
+
+            // Sort by year descending
+            filteredDeals.sort((a, b) => b.year - a.year);
+
+            if(filteredDeals.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-4 text-center text-slate-500">Bu sektörde listelenmiş veri bulunamadı.</td></tr>`;
+                return;
+            }
+
+            filteredDeals.forEach((deal, index) => {
+                const tr = document.createElement('tr');
+                tr.className = index % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50 hover:bg-slate-100';
+                
+                // Color code sectors slightly
+                let sectorClass = 'text-slate-600 bg-slate-100';
+                if(deal.sector === 'Teknoloji') sectorClass = 'text-indigo-700 bg-indigo-50';
+                if(deal.sector === 'Finans') sectorClass = 'text-blue-700 bg-blue-50';
+                if(deal.sector === 'Enerji') sectorClass = 'text-amber-700 bg-amber-50';
+                if(deal.sector === 'Perakende') sectorClass = 'text-emerald-700 bg-emerald-50';
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-slate-900 font-medium">${deal.year}</td>
+                    <td class="px-6 py-4 text-slate-900 font-semibold">${deal.target}</td>
+                    <td class="px-6 py-4 text-slate-700">${deal.acquirer}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${sectorClass}">
+                            ${deal.sector}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-slate-900">${deal.value}</td>
+                    <td class="px-6 py-4 text-slate-600 text-xs">${deal.rationale}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+    </script>
+</body>
+</html>
